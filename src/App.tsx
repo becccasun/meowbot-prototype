@@ -12,7 +12,7 @@ type Theme = 'light' | 'dark'
 
 type Screen =
   | { s: 'home' }
-  | { s: 'listen' }
+  | { s: 'offline' }
   | { s: 'quiet' }
   | { s: 'scene'; seconds: number }
   | { s: 'thinking'; seconds: number; scene: Scene }
@@ -99,6 +99,7 @@ const PREVIEWS: Record<string, Screen[]> = {
   notes: [{ s: 'cat' }, { s: 'tips' }],
   settings: [{ s: 'cat' }, { s: 'settings' }],
   appearance: [{ s: 'cat' }, { s: 'settings' }, { s: 'appearance' }],
+  error: [{ s: 'home' }, { s: 'offline' }],
 }
 
 export default function App() {
@@ -185,21 +186,19 @@ export default function App() {
   )
 
   let body: ReactNode = null
-  let nav: 'home' | 'listen' | 'history' | 'cat' | null = null
+  let nav: 'home' | 'history' | 'cat' | null = null
 
   switch (screen.s) {
-    case 'home':
-    case 'listen': {
-      nav = screen.s
-      const home = screen.s === 'home'
+    case 'home': {
+      nav = 'home'
       body = (
         <>
           {header('Meowbot', undefined, false)}
           <main className="content">
             <Recorder
               catName={name}
-              readyHeadline={home ? 'Hi, little\nfriend.' : 'Your paw,\nplease.'}
-              readySub={home ? 'Record a meow to get a clue.' : 'Find a quiet spot.'}
+              readyHeadline={'Hi, little\nfriend.'}
+              readySub="Record a meow to get a clue."
               demo={PREVIEW === 'listening'}
               onBusy={setBusy}
               onQuiet={() => push({ s: 'quiet' }, 'bump')}
@@ -225,6 +224,30 @@ export default function App() {
             <div className="grow" />
             <button className="primary" onClick={back}>
               Try again
+            </button>
+          </main>
+        </>
+      )
+      break
+    // Shown in the design file as the error state. Nothing in the prototype leads here; open ?screen=error to see it.
+    case 'offline':
+      body = (
+        <>
+          {header('', undefined, false)}
+          <main className="content">
+            <div className="headline">
+              <h1>{'Lost the\nsignal.'}</h1>
+            </div>
+            <div className="art">
+              <Cat mood="shy" />
+            </div>
+            <p className="note">Meowbot can’t connect right now. Check your connection and try again.</p>
+            <div className="grow" />
+            <button className="primary" onClick={back}>
+              Try again
+            </button>
+            <button className="text-button" onClick={() => tab({ s: 'home' })}>
+              Back home
             </button>
           </main>
         </>
@@ -374,7 +397,7 @@ export default function App() {
                 </div>
                 <p className="note">Meows you record will show up here.</p>
                 <div className="grow" />
-                <button className="primary" onClick={() => tab({ s: 'listen' })}>
+                <button className="primary" onClick={() => tab({ s: 'home' })}>
                   Catch the first one
                 </button>
               </>
@@ -622,7 +645,7 @@ export default function App() {
       body = (
         <>
           {header()}
-          <Tips name={name} meows={meows} onTry={() => tab({ s: 'listen' })} />
+          <Tips name={name} meows={meows} onTry={() => tab({ s: 'home' })} />
         </>
       )
       break
@@ -664,7 +687,6 @@ export default function App() {
             {(
               [
                 ['home', 'Home', 'home', { s: 'home' }],
-                ['listen', 'Listen', 'mic', { s: 'listen' }],
                 ['history', 'History', 'history', { s: 'meows' }],
                 ['cat', 'My cat', 'paw', { s: 'cat' }],
               ] as const
